@@ -1,0 +1,676 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Sports Dashboard — Live</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
+  <style>
+    /* ── Reset ───────────────────────────────────────── */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg:           #0a0e17;
+      --bg-raised:    #111827;
+      --bg-card:      #1a2236;
+      --bg-input:     #0d1321;
+      --border:       #1e2a42;
+      --border-hover: #2d3f5e;
+      --text:         #e2e8f0;
+      --text-dim:     #64748b;
+      --text-muted:   #475569;
+      --accent:       #2563eb;
+      --accent-soft:  rgba(37,99,235,.15);
+      --green:        #10b981;
+      --green-soft:   rgba(16,185,129,.12);
+      --amber:        #f59e0b;
+      --amber-soft:   rgba(245,158,11,.12);
+      --red:          #ef4444;
+      --radius:       10px;
+      --radius-sm:    6px;
+      --font:         'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+    }
+
+    html { font-size: 15px; }
+
+    body {
+      font-family: var(--font);
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      -webkit-font-smoothing: antialiased;
+      line-height: 1.5;
+    }
+
+    /* ── Header ──────────────────────────────────────── */
+    .header {
+      background: var(--bg-raised);
+      border-bottom: 1px solid var(--border);
+      height: 56px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 24px;
+      position: sticky;
+      top: 0;
+      z-index: 50;
+    }
+
+    .header-brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .header-logo {
+      width: 32px;
+      height: 32px;
+      background: var(--accent);
+      border-radius: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 900;
+      font-size: 11px;
+      color: #fff;
+      letter-spacing: -.5px;
+    }
+
+    .header-name {
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    .header-name span { color: var(--accent); }
+
+    .conn {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-dim);
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      padding: 5px 14px;
+      border-radius: 100px;
+    }
+
+    .conn-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--red);
+      transition: all .3s;
+    }
+
+    .conn-dot.on {
+      background: var(--green);
+      box-shadow: 0 0 8px rgba(16,185,129,.6);
+      animation: glow 2s ease-in-out infinite;
+    }
+
+    @keyframes glow {
+      0%, 100% { box-shadow: 0 0 4px rgba(16,185,129,.3); }
+      50% { box-shadow: 0 0 10px rgba(16,185,129,.7); }
+    }
+
+    /* ── Shell ───────────────────────────────────────── */
+    .shell {
+      max-width: 1080px;
+      margin: 0 auto;
+      padding: 20px 20px 60px;
+    }
+
+    /* ── Stats ───────────────────────────────────────── */
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 12px;
+      margin-bottom: 24px;
+    }
+
+    @media (max-width: 700px) { .stats { grid-template-columns: repeat(2, 1fr); } }
+
+    .stat {
+      background: var(--bg-raised);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px 18px;
+    }
+
+    .stat-label {
+      font-size: 11px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: .06em;
+      color: var(--text-muted);
+      margin-bottom: 6px;
+    }
+
+    .stat-num {
+      font-size: 26px;
+      font-weight: 800;
+      letter-spacing: -.02em;
+    }
+
+    .stat-num.blue   { color: var(--accent); }
+    .stat-num.green  { color: var(--green); }
+    .stat-num.amber  { color: var(--amber); }
+
+    /* ── Section ─────────────────────────────────────── */
+    .panel {
+      background: var(--bg-raised);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      overflow: hidden;
+      margin-bottom: 20px;
+    }
+
+    .panel-head {
+      padding: 14px 20px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .panel-title {
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: .07em;
+      color: var(--text-dim);
+    }
+
+    .panel-count {
+      font-size: 11px;
+      font-weight: 700;
+      background: var(--accent);
+      color: #fff;
+      padding: 2px 10px;
+      border-radius: 100px;
+      min-width: 24px;
+      text-align: center;
+    }
+
+    /* ── Matches ─────────────────────────────────────── */
+    .match-list {
+      padding: 12px;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    @media (max-width: 640px) { .match-list { grid-template-columns: 1fr; } }
+
+    .match {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 14px 16px;
+      transition: border-color .2s;
+    }
+
+    .match:hover { border-color: var(--border-hover); }
+
+    .match-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 12px;
+    }
+
+    .badge {
+      font-size: 10px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: .04em;
+      padding: 3px 10px;
+      border-radius: 100px;
+    }
+
+    .badge-live   { background: var(--green-soft); color: var(--green); }
+    .badge-ft     { background: var(--amber-soft); color: var(--amber); }
+
+    .match-min {
+      font-size: 11px;
+      color: var(--text-muted);
+      font-weight: 500;
+    }
+
+    .match-body {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .team {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex: 1;
+      min-width: 0;
+    }
+
+    .team:last-child {
+      flex-direction: row-reverse;
+      text-align: right;
+    }
+
+    .team-shield {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 800;
+      font-size: 11px;
+      color: #fff;
+      flex-shrink: 0;
+      border: 2px solid rgba(255,255,255,.08);
+    }
+
+    .team-name {
+      font-size: 13px;
+      font-weight: 600;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .score-box {
+      font-size: 20px;
+      font-weight: 800;
+      color: var(--accent);
+      min-width: 56px;
+      text-align: center;
+      letter-spacing: 2px;
+      flex-shrink: 0;
+    }
+
+    /* ── Commentary ──────────────────────────────────── */
+    .feed {
+      max-height: 520px;
+      overflow-y: auto;
+    }
+
+    .feed::-webkit-scrollbar { width: 4px; }
+    .feed::-webkit-scrollbar-track { background: transparent; }
+    .feed::-webkit-scrollbar-thumb { background: var(--border); border-radius: 2px; }
+
+    .feed-empty {
+      padding: 40px 20px;
+      text-align: center;
+      color: var(--text-muted);
+      font-size: 13px;
+    }
+
+    .event {
+      padding: 12px 20px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      gap: 12px;
+      transition: background .15s;
+      animation: fadeUp .25s ease;
+    }
+
+    .event:last-child { border-bottom: none; }
+    .event:hover { background: var(--bg-card); }
+
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(-6px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    .event-icon {
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      background: var(--accent-soft);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      font-size: 13px;
+      margin-top: 2px;
+    }
+
+    .event-body { flex: 1; min-width: 0; }
+
+    .event-meta {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 3px;
+    }
+
+    .event-tag {
+      font-size: 10px;
+      font-weight: 700;
+      background: var(--bg-input);
+      color: var(--accent);
+      padding: 2px 7px;
+      border-radius: 4px;
+      letter-spacing: .02em;
+    }
+
+    .event-time {
+      font-size: 11px;
+      color: var(--text-muted);
+      font-weight: 500;
+    }
+
+    .event-text {
+      font-size: 13px;
+      line-height: 1.55;
+      color: var(--text);
+    }
+
+    /* ── Compose ─────────────────────────────────────── */
+    .compose {
+      padding: 14px 20px;
+      border-top: 1px solid var(--border);
+      background: var(--bg-card);
+    }
+
+    .compose-row {
+      display: flex;
+      gap: 8px;
+    }
+
+    .compose select,
+    .compose input {
+      background: var(--bg-input);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 9px 12px;
+      color: var(--text);
+      font-family: var(--font);
+      font-size: 13px;
+      outline: none;
+      transition: border-color .2s;
+    }
+
+    .compose select:focus,
+    .compose input:focus {
+      border-color: var(--accent);
+    }
+
+    .compose select { flex: 0 0 190px; }
+    .compose input  { flex: 1; min-width: 0; }
+
+    .compose button {
+      background: var(--accent);
+      color: #fff;
+      border: none;
+      border-radius: var(--radius-sm);
+      padding: 9px 20px;
+      font-weight: 700;
+      font-size: 13px;
+      cursor: pointer;
+      font-family: var(--font);
+      transition: background .2s;
+      white-space: nowrap;
+    }
+
+    .compose button:hover { background: #1d4ed8; }
+    .compose button:active { transform: scale(.97); }
+
+    @media (max-width: 500px) {
+      .compose-row { flex-wrap: wrap; }
+      .compose select { flex: 1 1 100%; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Header -->
+  <header class="header">
+    <div class="header-brand">
+      <div class="header-logo">PL</div>
+      <div class="header-name">Premier<span>League</span> Live</div>
+    </div>
+    <div class="conn">
+      <span class="conn-dot" id="dot"></span>
+      <span id="dotLabel">Disconnected</span>
+    </div>
+  </header>
+
+  <div class="shell">
+
+    <!-- Stats -->
+    <div class="stats">
+      <div class="stat">
+        <div class="stat-label">Matches</div>
+        <div class="stat-num blue" id="sTotal">0</div>
+      </div>
+      <div class="stat">
+        <div class="stat-label">Live Now</div>
+        <div class="stat-num green" id="sLive">0</div>
+      </div>
+      <div class="stat">
+        <div class="stat-label">Full Time</div>
+        <div class="stat-num amber" id="sFT">0</div>
+      </div>
+      <div class="stat">
+        <div class="stat-label">Events</div>
+        <div class="stat-num" id="sEvents">0</div>
+      </div>
+    </div>
+
+    <!-- Matches -->
+    <div class="panel">
+      <div class="panel-head">
+        <div class="panel-title">Today's Matches</div>
+        <div class="panel-count" id="mCount">0</div>
+      </div>
+      <div class="match-list" id="matchList">
+        <div class="feed-empty">Loading matches...</div>
+      </div>
+    </div>
+
+    <!-- Commentary -->
+    <div class="panel">
+      <div class="panel-head">
+        <div class="panel-title">Live Commentary</div>
+        <div class="panel-count" id="eCount">0</div>
+      </div>
+      <div class="feed" id="feed">
+        <div class="feed-empty">Connecting to live feed...</div>
+      </div>
+      <div class="compose">
+        <form class="compose-row" id="form">
+          <select id="sel"><option value="">Select match...</option></select>
+          <input type="text" id="inp" placeholder="Write commentary..." maxlength="2000" required />
+          <button type="submit">Send</button>
+        </form>
+      </div>
+    </div>
+
+  </div>
+
+  <script>
+    // ── Premier League team colors ──────────────────────
+    const TEAM_COLORS = {
+      "Arsenal":            "#EF0107",
+      "Aston Villa":        "#670E36",
+      "AFC Bournemouth":    "#DA291C",
+      "Brentford":          "#e30613",
+      "Brighton":           "#0057B8",
+      "Chelsea":            "#034694",
+      "Crystal Palace":     "#1B458F",
+      "Everton":            "#003399",
+      "Fulham":             "#000000",
+      "Ipswich Town":       "#0044AA",
+      "Leicester City":     "#003090",
+      "Liverpool":          "#C8102E",
+      "Man City":           "#6CABDD",
+      "Man United":         "#DA291C",
+      "Newcastle":          "#241F20",
+      "Nottm Forest":       "#DD0000",
+      "Southampton":        "#D71920",
+      "Tottenham":          "#132257",
+      "West Ham":           "#7A263A",
+      "Wolves":             "#FDB913",
+    };
+
+    const TEAM_SHORT = {
+      "Arsenal": "ARS", "Aston Villa": "AVL", "AFC Bournemouth": "BOU",
+      "Brentford": "BRE", "Brighton": "BHA", "Chelsea": "CHE",
+      "Crystal Palace": "CRY", "Everton": "EVE", "Fulham": "FUL",
+      "Ipswich Town": "IPS", "Leicester City": "LEI", "Liverpool": "LIV",
+      "Man City": "MCI", "Man United": "MUN", "Newcastle": "NEW",
+      "Nottm Forest": "NFO", "Southampton": "SOU", "Tottenham": "TOT",
+      "West Ham": "WHU", "Wolves": "WOL",
+    };
+
+    // ── State ──────────────────────────────────────────
+    let ws, evtCount = 0;
+
+    const $ = (s) => document.getElementById(s);
+
+    // ── WebSocket ──────────────────────────────────────
+    function connect() {
+      ws = new WebSocket(`ws://${location.host}`);
+
+      ws.onopen = () => {
+        $("dot").classList.add("on");
+        $("dotLabel").textContent = "Live";
+      };
+
+      ws.onclose = () => {
+        $("dot").classList.remove("on");
+        $("dotLabel").textContent = "Reconnecting...";
+        $("feed").innerHTML = '<div class="feed-empty">Connection lost...</div>';
+        setTimeout(connect, 2000);
+      };
+
+      ws.onmessage = (e) => {
+        try {
+          const m = JSON.parse(e.data);
+          if (m.type === "commentary") pushEvent(m.data);
+        } catch {}
+      };
+
+      ws.onerror = () => {};
+    }
+
+    // ── Render matches ─────────────────────────────────
+    function renderMatches(list) {
+      const grid = $("matchList");
+      const sel  = $("sel");
+      grid.innerHTML = "";
+      sel.innerHTML = '<option value="">Select match...</option>';
+
+      list.forEach((m) => {
+        const col1 = TEAM_COLORS[m.homeTeam] || "#555";
+        const col2 = TEAM_COLORS[m.awayTeam] || "#555";
+        const ini1 = TEAM_SHORT[m.homeTeam] || m.homeTeam.slice(0, 3).toUpperCase();
+        const ini2 = TEAM_SHORT[m.awayTeam] || m.awayTeam.slice(0, 3).toUpperCase();
+
+        const d = document.createElement("div");
+        d.className = "match";
+        d.innerHTML = `
+          <div class="match-top">
+            <span class="badge ${m.status === 'live' ? 'badge-live' : 'badge-ft'}">${m.status === 'live' ? 'LIVE' : 'FT'}</span>
+            <span class="match-min">${fmtTime(m.createdAt)}</span>
+          </div>
+          <div class="match-body">
+            <div class="team">
+              <div class="team-shield" style="background:${col1}">${ini1}</div>
+              <div class="team-name">${m.homeTeam}</div>
+            </div>
+            <div class="score-box">${m.score}</div>
+            <div class="team">
+              <div class="team-shield" style="background:${col2}">${ini2}</div>
+              <div class="team-name">${m.awayTeam}</div>
+            </div>
+          </div>`;
+        grid.appendChild(d);
+
+        const o = document.createElement("option");
+        o.value = m.id;
+        o.textContent = `${m.homeTeam} vs ${m.awayTeam}`;
+        sel.appendChild(o);
+      });
+
+      $("mCount").textContent = list.length;
+      $("sTotal").textContent = list.length;
+      $("sLive").textContent  = list.filter(m => m.status === "live").length;
+      $("sFT").textContent    = list.filter(m => m.status === "finished").length;
+    }
+
+    // ── Render commentary ──────────────────────────────
+    function pushEvent(c) {
+      evtCount++;
+      $("eCount").textContent = evtCount;
+      $("sEvents").textContent = evtCount;
+
+      const label = c.match ? `${c.match.homeTeam} vs ${c.match.awayTeam}` : `Match #${c.matchId}`;
+      const t = new Date(c.timestamp).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit", second: "2-digit" });
+
+      const d = document.createElement("div");
+      d.className = "event";
+      d.innerHTML = `
+        <div class="event-icon">⚽</div>
+        <div class="event-body">
+          <div class="event-meta">
+            <span class="event-tag">${esc(label)}</span>
+            <span class="event-time">${t}</span>
+          </div>
+          <div class="event-text">${esc(c.content)}</div>
+        </div>`;
+
+      const feed = $("feed");
+      const empty = feed.querySelector(".feed-empty");
+      if (empty) empty.remove();
+      feed.prepend(d);
+    }
+
+    function esc(s) {
+      const d = document.createElement("div");
+      d.textContent = s;
+      return d.innerHTML;
+    }
+
+    function fmtTime(iso) {
+      return new Date(iso).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+    }
+
+    // ── REST ───────────────────────────────────────────
+    async function load() {
+      try {
+        const res = await fetch("/matches");
+        renderMatches(await res.json());
+      } catch {
+        $("matchList").innerHTML = '<div class="feed-empty">Failed to load matches.</div>';
+      }
+    }
+
+    // ── Compose ────────────────────────────────────────
+    $("form").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const mid = $("sel").value;
+      const txt = $("inp").value.trim();
+      if (!mid || !txt) return;
+      try {
+        const r = await fetch(`/matches/${mid}/commentary`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ content: txt }),
+        });
+        if (r.ok) $("inp").value = "";
+      } catch {}
+    });
+
+    // ── Boot ───────────────────────────────────────────
+    connect();
+    load();
+  </script>
+</body>
+</html>
